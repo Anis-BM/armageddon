@@ -1,0 +1,191 @@
+#prefix all cmds with MSYS_NO_PATHCONV=1
+#because bash keeps looking on my cd drive because of the / 
+
+
+
+MSYS_NO_PATHCONV=1 aws ssm get-parameters \
+  --names /lab/db/endpoint /lab/db/port /lab/db/name \
+  --with-decryption
+{
+    "Parameters": [
+        {
+            "Name": "/lab/db/endpoint",
+            "Type": "String",
+            "Value": "malgusclan-rds01.cb0cku2oihqw.us-east-1.rds.amazonaws.com",
+            "Version": 1,
+            "LastModifiedDate": "2026-01-23T09:46:51.189000-05:00",
+            "ARN": "arn:aws:ssm:us-east-1:897729134201:parameter/lab/db/endpoint",
+            "DataType": "text"
+        },
+        {
+            "Name": "/lab/db/name",
+            "Type": "String",
+            "Value": "malgusdb",
+            "Version": 1,
+            "LastModifiedDate": "2026-01-23T09:41:27.135000-05:00",
+            "ARN": "arn:aws:ssm:us-east-1:897729134201:parameter/lab/db/name",
+            "DataType": "text"
+        },
+        {
+            "Name": "/lab/db/port",
+            "Type": "String",
+            "Value": "3306",
+            "Version": 1,
+            "LastModifiedDate": "2026-01-23T09:46:51.197000-05:00",
+            "ARN": "arn:aws:ssm:us-east-1:897729134201:parameter/lab/db/port",
+            "DataType": "text"
+        }
+    ],
+    "InvalidParameters": []
+}
+
+aws secretsmanager get-secret-value \
+  --secret-id malgusclan/rds/mysql1
+{
+    "ARN": "arn:aws:secretsmanager:us-east-1:897729134201:secret:malgusclan/rds/mysql1-a6Q6HP",
+    "Name": "malgusclan/rds/mysql1",
+    "VersionId": "terraform-20260123144650927800000006",
+    "SecretString": "{\"dbname\":\"malgusdb\",\"host\":\"malgusclan-rds01.cb0cku2oihqw.us-east-1.rds.amazonaws.com\",
+    \"password\":\"password\",\"port\":3306,\"username\":\"admin\"}",
+    "VersionStages": [
+        "AWSCURRENT"
+    ],
+    "CreatedDate": "2026-01-23T09:46:51.149000-05:00"
+}
+
+aws ssm get-parameter --name /lab/db/endpoint
+aws secretsmanager get-secret-value --secret-id malgusclan/rds/mysql1
+
+aws ssm get-parameter --name /lab/db/endpoint
+aws secretsmanager get-secret-value --secret-id malgusclan/rds/mysql1
+
+{
+    "Parameter": {
+        "Name": "/lab/db/endpoint",
+        "Type": "String",
+        "Value": "malgusclan-rds01.cb0cku2oihqw.us-east-1.rds.amazonaws.com",
+        "Version": 1,
+        "LastModifiedDate": "2026-01-25T14:19:25.793000+00:00",
+        "ARN": "arn:aws:ssm:us-east-1:897729134201:parameter/lab/db/endpoint",
+        "DataType": "text"
+    }
+
+
+MSYS_NO_PATHCONV=1 aws logs describe-log-groups \
+  --log-group-name-prefix /aws/ec2/malgusclan-rds-app
+
+{
+    "logGroups": [
+        {
+            "logGroupName": "/aws/ec2/malgusclan-rds-app",
+            "creationTime": 1769179287115,
+            "retentionInDays": 7,
+            "metricFilterCount": 0,
+            "arn": "arn:aws:logs:us-east-1:897729134201:log-group:/aws/ec2/malgusclan-rds-app:*",
+            "storedBytes": 0,
+            "logGroupClass": "STANDARD",
+            "logGroupArn": "arn:aws:logs:us-east-1:897729134201:log-group:/aws/ec2/malgusclan-rds-app",
+            "deletionProtectionEnabled": false
+        }
+    ]
+}
+
+-----start up db ----
+
+curl http://localhost/init
+
+<!doctype html>
+<html lang=en>
+<title>500 Internal Server Error</title>
+<h1>Internal Server Error</h1>
+<p>The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application.</p>
+
+sudo curl -s http://localhost/latest/meta-data/iam/security-credentials/
+
+
+sudo dnf install -y mariadb105
+
+aws secretsmanager get-secret-value \
+  --secret-id malgusclan/rds/mysql1 \
+  --query SecretString \
+  --output text
+
+
+mysql -h malgusclan-rds01.cb0cku2oihqw.us-east-1.rds.amazonaws.com -u admin -p password
+
+mysql -h malgusclan-rds01.cb0cku2oihqw.us-east-1.rds.amazonaws.com -P 3306 -u admin -p 'password' --ssl-verify-server-cert  --ssl-ca=/certs/global-bundle.pem malgusdb
+
+
+$ curl http://localhost/init
+Initialized labdb + notes table.
+
+curl http://localhost/add?note=Malgus_Clan_Rises
+
+curl http://localhost/add?note=first_note
+
+curl http://localhost/add?note=Second_note
+
+curl http://localhost/list
+
+$ curl http://localhost/init
+Initialized malgusdb + notes curl http://localhost/add?note=first_notettp://localhost/add?note=first_note
+Inserted note: first_note[ec2curl http://localhost/add?note=Malgus_Clan_Risesdd?note=Malgus_Clan_Rises
+Inserted note: Malgus_Clan_Rises[ec2-user@ip-10-33-1-116 ~]$ curl http://localhost/list
+<h3>Notes</h3><ul><li>2: Malgus_Clan_Rises</li><li>1: first_note</li></ul>[ec2-user@ip-10-33-1-116 ~]$ 
+
+MSYS_NO_PATHCONV=1 aws logs filter-log-events \
+  --log-group-name /aws/ec2/malgusclan-rds-app
+
+ {
+    "events": [
+        {
+            "logStreamName": "i-0c231f860f2b5fc13",
+            "timestamp": 1769350507891,
+            "message": "2026-01-25 14:15:05,574 INFO Application started",
+            "ingestionTime": 1769350513220,
+            "eventId": "39457834843367937684531954622808390688534563037748920320"
+        },
+        {
+ 
+MSYS_NO_PATHCONV=1 aws logs filter-log-events \
+  --log-group-name /aws/ec2/malgusclan-rds-app \
+  --filter-pattern "ERROR"
+
+
+{
+    "events": [
+        {
+            "logStreamName": "i-0c231f860f2b5fc13",
+            "timestamp": 1769358297693,
+            "message": "2026-01-25 16:24:57,474 ERROR Exception on /list [GET]",
+            "ingestionTime": 1769358302718,
+            "eventId": "39458008561757486688777173220954832525994515008161251328"
+        }
+    ],
+
+MSYS_NO_PATHCONV=1 aws logs filter-log-events \
+  --log-group-name "/ec2/rdsapp"
+
+
+#allows you to see loging as it is happening 
+sudo tail -f /var/log/rdsapp.log
+
+aws cloudwatch describe-alarms \
+  --alarm-name-prefix malgusclan-db-connection-failure
+
+  {
+    "MetricAlarms": [
+        {
+            "AlarmName": "malgusclan-db-connection-failure",
+            "AlarmArn": "arn:aws:cloudwatch:us-east-1:897729134201:alarm:malgusclan-db-connection-failure",
+            "AlarmConfigurationUpdatedTimestamp": "2026-01-25T14:13:52.500000+00:00",
+            "ActionsEnabled": true,
+            "OKActions": [],
+            "AlarmActions": [
+                "arn:aws:sns:us-east-1:897729134201:malgusclan-db-incidents"
+
+
+# Check for connectivity after problem solved 
+ curl http://localhost/list
+<h3>Notes</h3><ul><li>3: Second_note</li><li>2: Malgus_Clan_Rises</li><li>1: first_note</li></ul>[ec2-user@ip-10-33-1-116 ~]$
+

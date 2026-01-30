@@ -1,0 +1,17 @@
+Apply complete! Resources: 35 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+malgus_ec2_instance_id = "i-0f7979554b2245be1"
+malgus_log_group_name = "/aws/ec2/malgusclan-rds-app"
+malgus_private_subnet_ids = [
+  "subnet-036ef17db28bb9508",
+  "subnet-0e438fc3c0d81f60e",
+]
+malgus_public_subnet_ids = [
+  "subnet-0bce47431f3cb66f7",
+  "subnet-06d638ebb0cc0d78c",
+]
+malgus_rds_endpoint = "malgusclan-rds01.cb0cku2oihqw.us-east-1.rds.amazonaws.com"
+malgus_sns_topic_arn = "arn:aws:sns:us-east-1:897729134201:malgusclan-db-incidents"
+malgus_vpc_id = "vpc-060a7e3cad60a71e4"

@@ -1,0 +1,24 @@
+Region us-east-1
+VPC = 10.33.0.0/16
+
+3 AZ 
+us-east-1a
+us-east-1b
+us-east-1c
+
+Subnets 
+3 public 
+1a 10.33.1.0
+1b 10.33.2.0
+1c 10.33.3.0
+
+3 private 
+1a 10.33.11.0
+1b 10.33.12.0
+1c 10.33.13.0
+
+
+
+DB 
+admin
+password

@@ -1,0 +1,92 @@
+aws ec2 describe-instances \
+  --instance-ids i-01254fe141de523b2 \
+  --query "Reservations[].Instances[].PublicIpAddress"
+
+  []
+
+
+aws ec2 describe-vpc-endpoints \
+  --filters "Name=vpc-id,Values=vpc-089a22f236b96457a" \
+  --query "VpcEndpoints[].ServiceName"
+
+[
+    "com.amazonaws.us-east-1.s3",
+    "com.amazonaws.us-east-1.ec2messages",
+    "com.amazonaws.us-east-1.ssm",
+    "com.amazonaws.us-east-1.logs",
+    "com.amazonaws.us-east-1.kms",
+    "com.amazonaws.us-east-1.ssmmessages",
+    "com.amazonaws.us-east-1.secretsmanager"
+]
+
+ aws ssm describe-instance-information \
+  --query "InstanceInformationList[].InstanceId"
+[
+    "i-01254fe141de523b2",
+    "i-0b710bbf60823526a"
+]
+
+aws ssm start-session \
+  --target i-01254fe141de523b2
+
+Starting session with SessionId: TFAWSCLI-iyligqfog5c27av52ui5534y38
+sh-5.2$
+
+
+aws ssm get-parameter --name /lab/db/endpoint
+  aws secretsmanager get-secret-value --secret-id malgusclan/rds/mysql5
+
+{ aws secretsmanager get-secret-value --secret-id malgusclan/rds/mysql5
+    "Parameter": {
+        "Name": "/lab/db/endpoint",
+        "Type": "String",
+        "Value": "malgusclan-rds01.cb0cku2oihqw.us-east-1.rds.amazonaws.com",
+        "Version": 1,
+        "LastModifiedDate": "2026-01-26T15:16:50.791000+00:00",
+        "ARN": "arn:aws:ssm:us-east-1:897729134201:parameter/lab/db/endpoint",
+        "DataType": "text"
+    }
+}
+
+ aws logs describe-log-streams \
+    --log-group-name /aws/ec2/malgusclan-rds-app
+
+{
+    "logStreams": [
+        {
+            "logStreamName": "i-01254fe141de523b2",
+            "creationTime": 1769440488607,
+            "firstEventTimestamp": 1769440483532,
+            "lastEventTimestamp": 1769440483532,
+            "lastIngestionTime": 1769440488752,
+            "uploadSequenceToken": "49039859659698277991970098993407703812018091842508299096",
+            "arn": "arn:aws:logs:us-east-1:897729134201:log-group:/aws/ec2/malgusclan-rds-app:log-stream:i-01254fe141de523b2",
+            "storedBytes": 0
+        },
+        {
+            "logStreamName": "i-0b710bbf60823526a",
+            "creationTime": 1769440364471,
+            "firstEventTimestamp": 1769440359310,
+            "lastEventTimestamp": 1769440359310,
+            "lastIngestionTime": 1769440364582,
+            "uploadSequenceToken": "49039859659698112941729862380403766577831756534348651494",
+            "arn": "arn:aws:logs:us-east-1:897729134201:log-group:/aws/ec2/malgusclan-rds-app:log-stream:i-0b710bbf60823526a",
+            "storedBytes": 0
+        }
+    ]
+:
+
+curl http://localhost
+
+curl http://localhost/init
+
+curl http://localhost/add?note=first_note 
+
+curl http://localhost/add?note=Malgus_Clan_Rises
+
+curl http://localhost/list
+
+
+curl -I https://app.beanpieheaven.com
+
+curl https://app.beanpieheaven.com/list

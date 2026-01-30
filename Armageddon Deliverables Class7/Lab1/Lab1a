@@ -1,0 +1,547 @@
+aws ec2 describe-security-groups \
+  --region us-east-1 \
+  --query "SecurityGroups[].{GroupId:GroupId,Name:GroupName,VpcId:VpcId}" \
+  --output table
+
+  +----------------------+--------------------------------------------------+-------------------------+
+|  sg-0330c1e462ec06ee7|  security-group-for-inbound-nfs-d-s59wx4sc1p3i   |  vpc-0052b769ba8739a1a  |
+|  sg-0b8c5ae30f6f17650|  rds-lab-sg                                      |  vpc-0052b769ba8739a1a  |
+|  sg-0fb4399d1c7fe2583|  security-group-for-outbound-nfs-d-s59wx4sc1p3i  |  vpc-0052b769ba8739a1a  |
+|  sg-0884b4b375be17bdf|  Docker-Host-sg                                  |  vpc-0052b769ba8739a1a  |
+|  sg-0f08aeed91cf6a245|  base-sg                                         |  vpc-0052b769ba8739a1a  |
+|  sg-0a5c42e7430a83caa|  test-sg-01                                      |  vpc-0052b769ba8739a1a  |
+|  sg-08fe0be9f2861ba4e|  demsg-lb                                        |  vpc-0052b769ba8739a1a  |
+|  sg-02238917e1e3fea4b|  ansible_SG                                      |  vpc-0052b769ba8739a1a  |
+|  sg-0bca41b5e8b8edac7|  jenkins-sg                                      |  vpc-0052b769ba8739a1a  |
+|  sg-0beaa40d56266cf7e|  default                                         |  vpc-0052b769ba8739a1a  |
++----------------------+--------------------------------------------------+-------------------------+
+
+aws ec2 describe-security-groups \
+  --group-ids sg-0b8c5ae30f6f17650 \
+  --region us-east-1 \
+  --output json
+
+{
+    "SecurityGroups": [
+        {
+            "GroupId": "sg-0b8c5ae30f6f17650",
+            "IpPermissionsEgress": [
+                {
+                    "IpProtocol": "-1",
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "CidrIp": "0.0.0.0/0"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ],
+            "VpcId": "vpc-0052b769ba8739a1a",
+            "SecurityGroupArn": "arn:aws:ec2:us-east-1:897729134201:security-group/sg-0b8c5ae30f6f17650",
+            "OwnerId": "897729134201",
+            "GroupName": "rds-lab-sg",
+            "Description": "Created by RDS management console",
+            "IpPermissions": [
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 3306,
+                    "ToPort": 3306,
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "CidrIp": "75.188.183.131/32"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ]
+        }
+    ]
+}
+
+aws ec2 describe-instances \
+  --filters Name=instance.group-id,Values=sg-0b8c5ae30f6f17650 \
+  --region us-east-1 \
+  --query "Reservations[].Instances[].InstanceId" \
+  --output table
+
+we havent made ec2 yet 
+
+aws rds describe-db-instances \
+  --region us-east-1 \
+  --query "DBInstances[?contains(VpcSecurityGroups[].VpcSecurityGroupId, 'sg-0b8c5ae30f6f17650')].DBInstanceIdentifier" \
+  --output table
+---------------------
+|DescribeDBInstances|
++-------------------+
+|  lab-mysql        |
++-------------------+
+
+aws rds describe-db-instances \
+  --region us-east-1 \
+  --query "DBInstances[].{DB:DBInstanceIdentifier,Engine:Engine,Public:PubliclyAccessible,Vpc:DBSubnetGroup.VpcId}" \
+  --output table
+
+------------------------------------------------------------
+|                    DescribeDBInstances                   |
++-----------+---------+---------+--------------------------+
+|    DB     | Engine  | Public  |           Vpc            |
++-----------+---------+---------+--------------------------+
+|  lab-mysql|  mysql  |  False  |  vpc-0052b769ba8739a1a   |
++-----------+---------+---------+--------------------------+
+
+aws rds describe-db-instances \
+  --db-instance-identifier lab-mysql \
+  --region us-east-1 \
+  --output json
+{
+    "DBInstances": [
+        {
+            "DBInstanceIdentifier": "lab-mysql",
+            "DBInstanceClass": "db.t4g.micro",
+            "Engine": "mysql",
+            "DBInstanceStatus": "available",
+            "MasterUsername": "admin",
+            "Endpoint": {
+                "Address": "lab-mysql.cb0cku2oihqw.us-east-1.rds.amazonaws.com",
+                "Port": 3306,
+                "HostedZoneId": "Z2R2ITUGPM61AM"
+            },
+            "AllocatedStorage": 20,
+            "InstanceCreateTime": "2026-01-15T15:16:17.730000+00:00",
+            "PreferredBackupWindow": "06:25-06:55",
+            "BackupRetentionPeriod": 1,
+            "DBSecurityGroups": [],
+            "VpcSecurityGroups": [
+                {
+                    "VpcSecurityGroupId": "sg-0b8c5ae30f6f17650",
+                    "Status": "active"
+                }
+            ],
+            "DBParameterGroups": [
+                {
+                    "DBParameterGroupName": "default.mysql8.0",
+                    "ParameterApplyStatus": "in-sync"
+                }
+            ],
+            "AvailabilityZone": "us-east-1d",
+            "DBSubnetGroup": {
+                "DBSubnetGroupName": "default-vpc-0052b769ba8739a1a",
+                "DBSubnetGroupDescription": "Created from the RDS Management Console",
+                "VpcId": "vpc-0052b769ba8739a1a",
+                "SubnetGroupStatus": "Complete",
+                "Subnets": [
+                    {
+                        "SubnetIdentifier": "subnet-027425f2e036ef07d",
+                        "SubnetAvailabilityZone": {
+                            "Name": "us-east-1f"
+                        },
+                        "SubnetOutpost": {},
+                        "SubnetStatus": "Active"
+                    },
+                    {
+                        "SubnetIdentifier": "subnet-0321366c568db5b2c",
+                        "SubnetAvailabilityZone": {
+                            "Name": "us-east-1a"
+                        },
+                        "SubnetOutpost": {},
+                        "SubnetStatus": "Active"
+                    },
+                    {
+                        "SubnetIdentifier": "subnet-054d63a944fbff29e",
+                        "SubnetAvailabilityZone": {
+                            "Name": "us-east-1c"
+                        },
+                        "SubnetOutpost": {},
+                        "SubnetStatus": "Active"
+                    },
+                    {
+                        "SubnetIdentifier": "subnet-077e599238bba3360",
+                        "SubnetAvailabilityZone": {
+                            "Name": "us-east-1b"
+                        },
+                        "SubnetOutpost": {},
+                        "SubnetStatus": "Active"
+                    },
+                    {
+                        "SubnetIdentifier": "subnet-006c63bcfae1585fb",
+                        "SubnetAvailabilityZone": {
+                            "Name": "us-east-1d"
+                        },
+                        "SubnetOutpost": {},
+                        "SubnetStatus": "Active"
+                    },
+                    {
+                        "SubnetIdentifier": "subnet-0841fbca7f239431c",
+                        "SubnetAvailabilityZone": {
+                            "Name": "us-east-1e"
+                        },
+                        "SubnetOutpost": {},
+                        "SubnetStatus": "Active"
+                    }
+                ]
+            },
+            "PreferredMaintenanceWindow": "tue:10:20-tue:10:50",
+            "UpgradeRolloutOrder": "second",
+            "PendingModifiedValues": {},
+            "LatestRestorableTime": "2026-01-15T15:20:00+00:00",
+            "MultiAZ": false,
+            "EngineVersion": "8.0.43",
+            "AutoMinorVersionUpgrade": true,
+            "ReadReplicaDBInstanceIdentifiers": [],
+            "LicenseModel": "general-public-license",
+            "StorageThroughput": 0,
+            "OptionGroupMemberships": [
+                {
+                    "OptionGroupName": "default:mysql-8-0",
+                    "Status": "in-sync"
+                }
+            ],
+            "PubliclyAccessible": false,
+            "StorageType": "gp2",
+            "DbInstancePort": 0,
+            "StorageEncrypted": true,
+            "KmsKeyId": "arn:aws:kms:us-east-1:897729134201:key/a340b3e4-e298-40e4-af6a-09552d76cd1c",
+            "DbiResourceId": "db-ZOFVNTN24IUV5LYZK37AIMI6ZA",
+            "CACertificateIdentifier": "rds-ca-rsa2048-g1",
+            "DomainMemberships": [],
+            "CopyTagsToSnapshot": true,
+            "MonitoringInterval": 0,
+            "DBInstanceArn": "arn:aws:rds:us-east-1:897729134201:db:lab-mysql",
+            "IAMDatabaseAuthenticationEnabled": false,
+            "DatabaseInsightsMode": "standard",
+            "PerformanceInsightsEnabled": false,
+            "DeletionProtection": false,
+            "AssociatedRoles": [],
+            "MaxAllocatedStorage": 1000,
+            "TagList": [
+                {
+                    "Key": "class",
+                    "Value": "class7"
+                }
+            ],
+            "CustomerOwnedIpEnabled": false,
+            "NetworkType": "IPV4",
+            "ActivityStreamStatus": "stopped",
+            "BackupTarget": "region",
+            "CertificateDetails": {
+                "CAIdentifier": "rds-ca-rsa2048-g1",
+                "ValidTill": "2027-01-15T15:14:53+00:00"
+            },
+            "DedicatedLogVolume": false,
+            "IsStorageConfigUpgradeAvailable": false,
+            "EngineLifecycleSupport": "open-source-rds-extended-support-disabled"
+        }
+    ]
+}
+
+aws rds describe-db-instances \
+  --db-instance-identifier lab-mysql \
+  --region us-east-1 \
+  --query "DBInstances[].VpcSecurityGroups[].VpcSecurityGroupId" \
+  --output table
+--------------------------
+|   DescribeDBInstances  |
++------------------------+
+|  sg-0b8c5ae30f6f17650  |
++------------------------+
+
+aws rds describe-db-subnet-groups \
+  --region us-east-1 \
+  --query "DBSubnetGroups[].{Name:DBSubnetGroupName,Vpc:VpcId,Subnets:Subnets[].SubnetIdentifier}" \
+  --output table
+
++--------------------------------+-------------------------+
+|  default-vpc-0052b769ba8739a1a |  vpc-0052b769ba8739a1a  |
++--------------------------------+-------------------------+
+||                         Subnets                        ||
+|+--------------------------------------------------------+|
+||  subnet-027425f2e036ef07d                              ||
+||  subnet-0321366c568db5b2c                              ||
+||  subnet-054d63a944fbff29e                              ||
+||  subnet-077e599238bba3360                              ||
+||  subnet-006c63bcfae1585fb                              ||
+||  subnet-0841fbca7f239431c                              ||
+|+--------------------------------------------------------+|
+
+aws rds describe-db-instances \
+  --db-instance-identifier lab-mysql \
+  --region us-east-1 \
+  --query "DBInstances[].PubliclyAccessible" \
+  --output text
+
+False
+
+aws secretsmanager list-secrets \
+  --region us-east-1 \
+  --query "SecretList[].{Name:Name,ARN:ARN,Rotation:RotationEnabled}" \
+  --output table
+------------------------------------------------------------------------------------------
+|                                       ListSecrets                                      |
++----------+-----------------------------------------------------------------------------+
+|  ARN     |  arn:aws:secretsmanager:us-east-1:897729134201:secret:labrds/mysql-qMsk3Y   |
+|  Name    |  labrds/mysql                                                               |
+|  Rotation|  None                                                                       |
++----------+-----------------------------------------------------------------------------+
+
+aws secretsmanager describe-secret \
+  --secret-id labrds/mysql \
+  --region us-east-1 \
+  --output json
+{
+    "ARN": "arn:aws:secretsmanager:us-east-1:897729134201:secret:labrds/mysql-qMsk3Y",
+    "Name": "labrds/mysql",
+    "LastChangedDate": "2026-01-15T10:53:45.662000-05:00",
+    "Tags": [
+        {
+            "Key": "class",
+            "Value": "class7"
+        }
+    ],
+    "VersionIdsToStages": {
+        "f4c7cdbf-b371-4648-847e-8781d2873257": [
+            "AWSCURRENT"
+        ]
+    },
+    "CreatedDate": "2026-01-15T10:53:45.625000-05:00"
+}
+
+----IAM---
+
+in-line policy would have sbeen something like 
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+      ],
+      "Resource": "arn:aws:secretsmanager:us-east-1:<ACCOUNT_ID>:secret:/lab/rds/mysql*"
+    }
+  ]
+}
+
+aws secretsmanager get-resource-policy \
+  --secret-id labrds/mysql \
+  --region us-east-1 \
+  --output json
+
+{
+    "ARN": "arn:aws:secretsmanager:us-east-1:897729134201:secret:labrds/mysql-qMsk3Y",
+    "Name": "labrds/mysql"
+}
+
+aws ec2 describe-instances \
+  --filters Name=tag:Name,Values=lab-ec2-app \
+  --region us-east-1 \
+  --query "Reservations[].Instances[].InstanceId" \
+  --output text
+
+i-0582b1060a1901b70
+
+aws ec2 describe-instances \
+  --instance-ids i-0582b1060a1901b70 \
+  --region us-east-1 \
+  --query "Reservations[].Instances[].IamInstanceProfile.Arn" \
+  --output text
+
+arn:aws:iam::897729134201:instance-profile/ec2_rds_access
+
+aws iam get-instance-profile \
+  --instance-profile-name ec2_rds_access \
+  --query "InstanceProfile.Roles[].RoleName" \
+  --output text
+  ec2_rds_access
+
+aws iam list-attached-role-policies \
+  --role-name ec2_rds_access \
+  --output table
+
+---------------------------------------------------------------------
+|                     ListAttachedRolePolicies                      |
++-------------------------------------------------------------------+
+||                        AttachedPolicies                         ||
+|+------------+----------------------------------------------------+|
+||  PolicyArn |  arn:aws:iam::aws:policy/SecretsManagerReadWrite   ||
+||  PolicyName|  SecretsManagerReadWrite                           ||
+|+------------+----------------------------------------------------+|
+
+aws iam list-role-policies \
+  --role-name ec2_rds_access \
+  --output table
+
+aws iam get-policy-version \
+  --policy-arn arn:aws:iam::aws:policy/SecretsManagerReadWrite \
+  --version-id v1 \
+  --output json
+{
+    "PolicyVersion": {
+        "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+                {
+                    "Action": [
+                        "secretsmanager:*",
+                        "cloudformation:CreateChangeSet",
+                        "cloudformation:DescribeChangeSet",
+                        "cloudformation:DescribeStackResource",
+                        "cloudformation:DescribeStacks",
+                        "cloudformation:ExecuteChangeSet",
+                        "ec2:DescribeSecurityGroups",
+                        "ec2:DescribeSubnets",
+                        "ec2:DescribeVpcs",
+                        "kms:DescribeKey",
+                        "kms:ListAliases",
+                        "kms:ListKeys",
+                        "lambda:ListFunctions",
+                        "rds:DescribeDBInstances",
+                        "tag:GetResources"
+                    ],
+                    "Effect": "Allow",
+                    "Resource": "*"
+                },
+                {
+                    "Action": [
+                        "lambda:AddPermission",
+                        "lambda:CreateFunction",
+                        "lambda:GetFunction",
+                        "lambda:InvokeFunction",
+                        "lambda:UpdateFunctionConfiguration"
+                    ],
+                    "Effect": "Allow",
+                    "Resource": "arn:aws:lambda:*:*:function:SecretsManager*"
+                },
+                {
+                    "Action": [
+                        "serverlessrepo:CreateCloudFormationChangeSet"
+                    ],
+                    "Effect": "Allow",
+                    "Resource": "arn:aws:serverlessrepo:*:*:applications/SecretsManager*"
+                },
+                {
+                    "Action": [
+                        "s3:GetObject"
+                    ],
+                    "Effect": "Allow",
+                    "Resource": "arn:aws:s3:::awsserverlessrepo-changesets*"
+                }
+            ]
+        },
+        "VersionId": "v1",
+        "IsDefaultVersion": false,
+        "CreateDate": "2018-04-04T18:05:29+00:00"
+    }
+}
+
+---SSH into EC2---
+
+aws sts get-caller-identity
+{
+    "UserId": "AROA5CBGTPZ4WGF2FMUOZ:i-0582b1060a1901b70",
+    "Account": "897729134201",
+    "Arn": "arn:aws:sts::897729134201:assumed-role/ec2_rds_access/i-0582b1060a1901b70"
+}
+
+aws ec2 describe-security-groups \
+  --group-ids sg-04d226ba3f9fc721d \
+  --region us-east-1 \
+  --query "SecurityGroups[].IpPermissions"
+
+[
+    [
+        {
+            "IpProtocol": "tcp",
+            "FromPort": 80,
+            "ToPort": 80,
+            "UserIdGroupPairs": [],
+            "IpRanges": [
+                {
+                    "Description": "server access",
+                    "CidrIp": "0.0.0.0/0"
+                }
+[
+    [
+        {
+            "IpProtocol": "tcp",
+            "FromPort": 80,
+            "ToPort": 80,
+            "UserIdGroupPairs": [],
+            "IpRanges": [
+                {
+                    "Description": "server access",
+                    "CidrIp": "0.0.0.0/0"
+                }
+[
+    [
+        {
+            "IpProtocol": "tcp",
+            "FromPort": 80,
+            "ToPort": 80,
+            "UserIdGroupPairs": [],
+            "IpRanges": [
+                {
+                    "Description": "server access",
+                    "CidrIp": "0.0.0.0/0"
+                }
+            ],
+            "Ipv6Ranges": [],
+            "PrefixListIds": []
+        },
+        {
+            "IpProtocol": "tcp",
+            "FromPort": 22,
+            "ToPort": 22,
+            "UserIdGroupPairs": [],
+            "IpRanges": [
+                {
+                    "Description": "ssh into server ",
+                    "CidrIp": "75.188.13.131/32"
+                }
+            ],
+            "Ipv6Ranges": [],
+            "PrefixListIds": []
+        }
+    ]
+]
+
+aws secretsmanager describe-secret \
+  --secret-id labrds/mysql \
+  --region us-east-1
+
+{
+    "ARN": "arn:aws:secretsmanager:us-east-1:897729134201:secret:labrds/mysql-qMsk3Y",
+    "Name": "labrds/mysql",
+    "LastChangedDate": "2026-01-15T15:53:45.662000+00:00",
+    "Tags": [
+        {
+            "Key": "class",
+            "Value": "class7"
+        }
+    ],
+    "VersionIdsToStages": {
+        "f4c7cdbf-b371-4648-847e-8781d2873257": [
+            "AWSCURRENT"
+        ]
+    },
+    "CreatedDate": "2026-01-15T15:53:45.625000+00:00"
+}
+
+aws ssm get-parameter --name /lab-mysql/endpoint --query Parameter.Value --output text
+aws ssm get-parameter --name /lab/db/port --query Parameter.Value --output text
+aws ssm get-parameter --name /lab/db/name --query Parameter.Value --output text
+
+
+aws secretsmanager get-secret-value \
+  --secret-id labrds/mysql \
+  --query SecretString \
+  --output text
+ 
+{"username":"admin","password":"password","engine":"mysql","host":"lab-mysql.cb0cku2oihqw.us-east-1.rds.amazonaws.com","port":3306,"dbInstanceIdentifier":"lab-mysql"} 
+
+http://<EC2_PUBLIC_IP>/add?note=first_note
+

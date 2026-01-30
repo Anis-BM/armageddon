@@ -1,0 +1,164 @@
+aws ssm help
+
+aws ssm put-parameter 
+
+aws ssm put-parameter help
+
+ $ aws ssm put-parameter --name /lab/db/endpoint --value "lab-mysql.cb0cku2oihqw.us-east-1.rds.amazonaws.com" --type String --overwrite
+
+----NOTE-----
+
+I couldnt push these values via cli  had to do it from the gui cant solve the issue 
+aws ssm put-parameter --name "/lab/db/port" --value "3306" --type String --overwrite
+aws ssm put-parameter --name /lab/db/name --value "notes_db" --type String --overwrite
+ massive problem gettting aws
+
+ aws ssm get-parameter --name /lab/db/endpoint
+aws ssm get-parameter --name /lab/db/port
+aws ssm get-parameter --name /lab/db/name
+
+An error occurred (ParameterNotFound) when calling the GetParameter operation: 
+
+An error occurred (ParameterNotFound) when calling the GetParameter operation: 
+
+An error occurred (ParameterNotFound) when calling the GetParameter operation: 
+
+aws cloudwatch describe-alarms \
+  --alarm-name-prefix lab-db-connection
+{
+    "MetricAlarms": [
+        {
+            "AlarmName": "lab-db-connection",
+            "AlarmArn": "arn:aws:cloudwatch:us-east-1:897729134201:alarm:lab-db-connection",
+            "AlarmConfigurationUpdatedTimestamp": "2026-01-15T16:57:40.082000-05:00",
+            "ActionsEnabled": true,
+            "OKActions": [],
+            "AlarmActions": [
+                "arn:aws:sns:us-east-1:897729134201:lab-db-connection"
+            ],
+            "InsufficientDataActions": [],
+            "StateValue": "ALARM",
+            "StateReason": "Threshold Crossed: 1 out of the last 1 datapoints [0.0 (15/01/26 22:11:00)] was less than the threshold (1.0) (minimum 1 datapoint for OK -> ALARM transition).",
+            "StateReasonData": "{\"version\":\"1.0\",\"queryDate\":\"2026-01-15T22:12:53.226+0000\",\"startDate\":\"2026-01-15T22:11:00.000+0000\",\"statistic\":\"Average\",\"period\":60,\"recentDatapoints\":[0.0],\"threshold\":1.0,\"evaluatedDatapoints\":[{\"timestamp\":\"2026-01-15T22:11:00.000+0000\",\"sampleCount\":1.0,\"value\":0.0}]}",
+            "StateUpdatedTimestamp": "2026-01-15T17:12:53.230000-05:00",
+            "MetricName": "DatabaseConnections",
+            "Namespace": "AWS/RDS",
+            "Statistic": "Average",
+            "Dimensions": [
+                {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": "lab-mysql"
+                }
+            ],
+            "Period": 60,
+            "EvaluationPeriods": 1,
+            "DatapointsToAlarm": 1,
+            "Threshold": 1.0,
+            "ComparisonOperator": "LessThanThreshold",
+            "TreatMissingData": "missing",
+            "StateTransitionedTimestamp": "2026-01-15T17:12:53.230000-05:00"
+        }
+    ],
+    "CompositeAlarms": []
+}
+
+aws sns list-topics
+{
+    "Topics": [
+        {
+            "TopicArn": "arn:aws:sns:us-east-1:897729134201:config-topic"
+        },
+        {
+            "TopicArn": "arn:aws:sns:us-east-1:897729134201:lab-db-connection"
+        }
+    ]
+}
+
+ aws sns subscribe \
+   --topic-arn arn:aws:sns:us-east-1:897729134201:lab-db-connection \
+   --protocol email \
+   --notification-endpoint anisdevop01@gmail.com
+{
+    "SubscriptionArn": "pending confirmation"
+}
+
+ aws cloudwatch put-metric-alarm \
+   --alarm-name lab-db-connection-failure \
+   --metric-name DBConnectionErrors \
+   --namespace Lab/RDSApp \
+   --statistic Sum \
+   --period 300 \
+   --threshold 3 \
+   --comparison-operator GreaterThanOrEqualToThreshold \
+   --evaluation-periods 1 \
+   --alarm-actions arn:aws:sns:us-east-1:897729134201:lab-db-connection
+
+MSYS_NO_PATHCONV=1 aws logs create-log-group \
+  --log-group-name /aws/ec2/lab-rds-app
+
+MSYS_NO_PATHCONV=1 aws logs describe-log-streams \
+  --log-group-name /aws/ec2/lab-rds-app
+
+MSYS_NO_PATHCONV=1 aws logs filter-log-events \
+  --log-group-name /aws/ec2/lab-rds-app \
+  --limit 5
+
+ MSYS_NO_PATHCONV=1 aws ssm get-parameters \
+    --names /lab/db/endpoint /lab/db/port /lab/db/name \
+    --with-decryption
+
+{
+    "Parameters": [
+        {
+            "Name": "/lab/db/endpoint",
+            "Type": "String",
+            "Value": "lab-mysql.cb0cku2oihqw.us-east-1.rds.amazonaws.com",
+            "Version": 1,
+            "LastModifiedDate": "2026-01-10T10:52:08.560000-05:00",
+            "ARN": "arn:aws:ssm:us-east-1:897729134201:parameter/lab/db/endpoint",
+            "DataType": "text"
+        },
+        {
+            "Name": "/lab/db/name",
+            "Type": "String",
+            "Value": "notes_db",
+            "Version": 1,
+            "LastModifiedDate": "2026-01-10T11:08:49.431000-05:00",
+            "ARN": "arn:aws:ssm:us-east-1:897729134201:parameter/lab/db/name",
+            "DataType": "text"
+        },
+        {
+            "Name": "/lab/db/port",
+            "Type": "String",
+            "Value": "3306",
+            "Version": 1,
+            "LastModifiedDate": "2026-01-10T11:07:20.816000-05:00",
+            "ARN": "arn:aws:ssm:us-east-1:897729134201:parameter/lab/db/port",
+            "DataType": "text"
+        }
+    ],
+    "InvalidParameters": []
+}
+
+sudo mkdir -p /opt/aws/amazon-cloudwatch-agent/etc
+sudo nano /opt/aws/amazon-cloudwatch-agent/etc/lab-rdsapp.json
+{
+  "logs": {
+    "logs_collected": {
+      "journald": {
+        "collect_list": [
+          {
+            "unit": "rdsapp.service",
+            "log_group_name": "/aws/ec2/lab-rds-app",
+            "log_stream_name": "{instance_id}",
+            "retention_in_days": 7
+          }
+        ]
+      }
+    }
+  }
+}
+sudo systemctl daemon-reload
+sudo systemctl restart rdsapp
+
+
