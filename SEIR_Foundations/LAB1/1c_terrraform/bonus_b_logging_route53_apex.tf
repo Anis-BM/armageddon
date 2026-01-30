@@ -1,3 +1,4 @@
+/*
 ############################################
 # Bonus B - Route53 Zone Apex + ALB Access Logs to S3
 ############################################
@@ -106,3 +107,4 @@ resource "aws_s3_bucket_policy" "chewbacca_alb_logs_policy01" {
 #   prefix  = var.alb_access_logs_prefix
 #   enabled = var.enable_alb_access_logs
 # }
+*/

@@ -1,3 +1,4 @@
+/*
 ############################################
 # Bonus G - Bedrock Auto Incident Report Pipeline (SNS -> Lambda -> S3)
 ############################################
@@ -165,3 +166,4 @@ resource "aws_lambda_permission" "chewbacca_allow_sns_invoke01" {
 output "chewbacca_ir_reports_bucket" {
   value = aws_s3_bucket.chewbacca_ir_reports_bucket01.bucket
 }
+*/

@@ -1,11 +1,11 @@
 variable "domain_name" {
-  description = "Base domain students registered (e.g., chewbacca-growl.com)."
+  description = "Base domain students registered (e.g., beanpieheaven.com)."
   type        = string
-  default     = "chewbacca-growl.com"
+  default     = "beanpieheaven.com"
 }
 
 variable "app_subdomain" {
-  description = "App hostname prefix (e.g., app.chewbacca-growl.com)."
+  description = "App hostname prefix (e.g., app.beanpieheaven.com)."
   type        = string
   default     = "app"
 }
@@ -39,3 +39,38 @@ variable "alb_5xx_evaluation_periods" {
   type        = number
   default     = 1
 }
+
+variable "alb_name" {
+  type    = string
+  default = "malgus-alb01"
+}
+
+variable "app_port" {
+  type    = number
+  default = 80
+}
+
+variable "enable_alb_access_logs" {
+  description = "Enables access logs for ALB"
+  type        = bool
+  default     = true
+}
+
+variable "alb_access_logs_prefix" {
+  description = "Enables access logs for ALB"
+  type        = string
+  default     = "malgus_alb01-lb"
+}
+
+variable "waf_log_destination" {
+  description = "Where WAF logs should be sent: cloudwatch | firehose"
+  type        = string
+  default     = "firehose"
+}
+
+variable "waf_log_retention_days" {
+  description = "WAF logs retention"
+  type        = number
+  default     = 14
+}
+
